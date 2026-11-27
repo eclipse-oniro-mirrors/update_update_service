@@ -15,6 +15,9 @@
 
 #include "audit_event_report.h"
 
+#include <chrono>
+#include <unistd.h>
+
 #include "call_result.h"
 #include "cJSON.h"
 #include "sg_collect_client.h"
@@ -33,10 +36,13 @@ int32_t AuditEventReport::ReportResetAuditEvent(const std::string &caller)
         ENGINE_LOGE("callPkgJson create fail");
         return INT_CALL_FAIL;
     }
-    if (!cJSON_AddNumberToObject(callPkgJson, "type", 0) ||
-        !cJSON_AddNumberToObject(callPkgJson, "subType", -1) ||
-        !cJSON_AddStringToObject(callPkgJson, "caller", caller.c_str()) ||
-        !cJSON_AddStringToObject(callPkgJson, "objectInfo", "")) {
+    int32_t userId = static_cast<int32_t>(getuid());
+    uint64_t happenTime = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+
+    if (!cJSON_AddNumberToObject(callPkgJson, "userId", userId) ||
+        !cJSON_AddStringToObject(callPkgJson, "happenTime", std::to_string(happenTime).c_str()) ||
+        !cJSON_AddStringToObject(callPkgJson, "appUid", caller.c_str())) {
         ENGINE_LOGE("callPkgJson add fail");
         cJSON_Delete(callPkgJson);
         return INT_CALL_FAIL;
