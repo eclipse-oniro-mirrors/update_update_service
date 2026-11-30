@@ -39,7 +39,6 @@ int32_t AuditEventReport::ReportResetAuditEvent(const std::string &caller)
     int32_t userId = static_cast<int32_t>(getuid());
     uint64_t happenTime = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
-
     if (!cJSON_AddNumberToObject(callPkgJson, "userId", userId) ||
         !cJSON_AddStringToObject(callPkgJson, "happenTime", std::to_string(happenTime).c_str()) ||
         !cJSON_AddStringToObject(callPkgJson, "appUid", caller.c_str())) {
