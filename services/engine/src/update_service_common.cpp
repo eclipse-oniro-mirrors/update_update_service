@@ -294,7 +294,7 @@ int32_t UpdateService::PermissionCheck(uint32_t code)
 
     if (IsResetDisabledByMdm(code)) {
         ENGINE_LOGE("UpdateService code %{public}u mdm not allow reset", code);
-        int32_t ret = AuditEventReport::ReportResetAuditEvent(GetCallingAppId());
+        int32_t ret = AuditEventReport::ReportResetAuditEvent(GetCallingAppUid());
         ENGINE_LOGI("ReportResetAuditEvent result = %{public}d", ret);
         return INT_MDM_DISABLE_RESET;
     }
@@ -387,7 +387,7 @@ bool UpdateService::IsResetDisabledByMdm(uint32_t code)
     return false;
 }
 
-std::string UpdateService::GetCallingAppId()
+std::string UpdateService::GetCallingAppUid()
 {
     OHOS::Security::AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     return std::to_string(IPCSkeleton::GetCallingUid());
