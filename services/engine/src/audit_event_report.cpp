@@ -16,11 +16,11 @@
 #include "audit_event_report.h"
 
 #include <chrono>
-#include <unistd.h>
 
 #include "call_result.h"
 #include "cJSON.h"
 #include "sg_collect_client.h"
+#include "user_account_helper.h"
 
 namespace OHOS {
 namespace UpdateService {
@@ -36,7 +36,8 @@ int32_t AuditEventReport::ReportResetAuditEvent(const std::string &caller)
         ENGINE_LOGE("callPkgJson create fail");
         return INT_CALL_FAIL;
     }
-    int32_t userId = static_cast<int32_t>(getuid());
+    UserAccountHelper userAccountHelper;
+    int32_t userId = userAccountHelper.GetActiveUserId();
     uint64_t happenTime = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
     if (!cJSON_AddNumberToObject(callPkgJson, "userId", userId) ||
