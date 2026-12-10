@@ -105,7 +105,10 @@ if (update_service_feature_enable) {
   sa_sources += async_task_src
   sa_sources += user_unlock_src
 } else {
-  sa_sources += [ "$updateengine_root_path/services/engine/src/update_service_empty.cpp" ]
+  sa_sources += [
+    "$updateengine_root_path/services/engine/src/update_service_empty.cpp",
+    "$updateengine_root_path/services/core/ability/user_unlock/src/user_account_helper.cpp",
+  ]
 }
 
 sa_include_dirs = [
@@ -219,7 +222,6 @@ if (update_service_feature_enable) {
   sa_deps += bell_utils_deps
 
   sa_external_deps += startup_external_deps
-  sa_external_deps += user_unlock_external_deps
   sa_external_deps += [
     "bundle_framework:appexecfwk_core",
     "curl:curl_shared",
@@ -232,6 +234,8 @@ if (update_service_feature_enable) {
   sa_external_deps += sqlite_external_deps
   sa_external_deps += async_task_external_deps
 }
+
+sa_external_deps += user_unlock_external_deps
 
 sa_defines = [
   "DUAL_ADAPTER",

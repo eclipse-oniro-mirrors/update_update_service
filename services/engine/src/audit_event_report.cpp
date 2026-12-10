@@ -15,28 +15,29 @@
 
 #include "audit_event_report.h"
 
+#include <chrono>
+
 #include "call_result.h"
 #include "cJSON.h"
+#include "ipc_skeleton.h"
 #include "sg_collect_client.h"
+#include "user_account_helper.h"
 
 namespace OHOS {
 namespace UpdateService {
-int32_t AuditEventReport::ReportResetAuditEvent(const std::string &caller)
+int32_t AuditEventReport::ReportResetAuditEvent()
 {
-    if (caller.empty()) {
-        ENGINE_LOGE("caller is null, skip report");
-        return INT_CALL_FAIL;
-    }
-
     cJSON *callPkgJson = cJSON_CreateObject();
     if (callPkgJson == nullptr) {
         ENGINE_LOGE("callPkgJson create fail");
         return INT_CALL_FAIL;
     }
-    if (!cJSON_AddNumberToObject(callPkgJson, "type", 0) ||
-        !cJSON_AddNumberToObject(callPkgJson, "subType", -1) ||
-        !cJSON_AddStringToObject(callPkgJson, "caller", caller.c_str()) ||
-        !cJSON_AddStringToObject(callPkgJson, "objectInfo", "")) {
+    UserAccountHelper userAccountHelper;
+    uint64_t happenTime = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    if (!cJSON_AddNumberToObject(callPkgJson, "userId", userAccountHelper.GetActiveUserId()) ||
+        !cJSON_AddStringToObject(callPkgJson, "happenTime", std::to_string(happenTime).c_str()) ||
+        !cJSON_AddStringToObject(callPkgJson, "appUid", std::to_string(IPCSkeleton::GetCallingUid()).c_str())) {
         ENGINE_LOGE("callPkgJson add fail");
         cJSON_Delete(callPkgJson);
         return INT_CALL_FAIL;
