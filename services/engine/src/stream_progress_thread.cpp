@@ -100,30 +100,30 @@ size_t StreamProgressThread::HeaderCallback(char* buffer, size_t size, size_t nm
 bool StreamProgressThread::CheckFileSize()
 {
     CURLcode res;
-    std::string headerData;
+    headerData_.clear();
 
     curl_easy_setopt(downloadHandle_, CURLOPT_URL, serverUrl_.c_str());
     curl_easy_setopt(downloadHandle_, CURLOPT_NOBODY, 1L);
     curl_easy_setopt(downloadHandle_, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, HeaderCallback);
-    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, &headerData);
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, &headerData_);
 
     res = curl_easy_perform(downloadHandle_);
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, nullptr);
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, nullptr);
     if (res != CURLE_OK) {
         ENGINE_LOGE("Failed to curl_easy_perform res %s", curl_easy_strerror(res));
         return false;
     }
 
-    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, nullptr);
-    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, nullptr);
     const std::string key = "Content-Length:";
-    size_t pos = headerData.find(key);
+    size_t pos = headerData_.find(key);
     if (pos == std::string::npos) {
         ENGINE_LOGE("Content-Length not found in headers");
         return false;
     }
 
-    std::string lenStr = headerData.substr(pos + key.length());
+    std::string lenStr = headerData_.substr(pos + key.length());
     std::regex pattern(R"(\d+)");
     std::smatch match;
     if (!std::regex_search(lenStr, match, pattern)) {
@@ -143,8 +143,6 @@ bool StreamProgressThread::CheckFileSize()
 bool StreamProgressThread::DownloadFile()
 {
     CURLcode res;
-    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, nullptr);
-    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, nullptr);
     curl_easy_setopt(downloadHandle_, CURLOPT_NOBODY, 0L); // 重置回去
     curl_easy_setopt(downloadHandle_, CURLOPT_HEADER, 0L); // 重置回去
     curl_easy_setopt(downloadHandle_, CURLOPT_WRITEDATA, this);

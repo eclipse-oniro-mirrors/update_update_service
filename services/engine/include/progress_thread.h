@@ -146,6 +146,7 @@ private:
     int64_t totalFileSize_ = 0; // 总文件大小
     int64_t downloadedSize_ = 0; // 已下载大小
     std::atomic<bool> exitDownload_ { false };
+    std::string headerData_;
 };
 } // namespace UpdateService
 } // namespace OHOS
