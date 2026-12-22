@@ -82,9 +82,15 @@ bool StreamProgressThread::ProcessThreadExecute()
 
 size_t StreamProgressThread::HeaderCallback(char* buffer, size_t size, size_t nmemb, void* userp)
 {
+    if (buffer == nullptr || size == 0 || nmemb == 0 || userp == nullptr) {
+        ENGINE_LOGE("buffer is nullptr or size is 0 or nmenb is 0 or userp is nullptr");
+        return 0;
+    }
+    constexpr int64_t maxSize = 16 *1024; // 限制http 头部信息最大长度16KB
     size_t realsize = size * nmemb;
-    if (userp == nullptr) {
-        return realsize;
+    if (realsize > maxSize) {
+        ENGINE_LOGE("header size is too large");
+        return 0;
     }
     std::string* header = static_cast<std::string*>(userp);
     *header += std::string(buffer, realsize);
