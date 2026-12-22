@@ -83,6 +83,9 @@ bool StreamProgressThread::ProcessThreadExecute()
 size_t StreamProgressThread::HeaderCallback(char* buffer, size_t size, size_t nmemb, void* userp)
 {
     size_t realsize = size * nmemb;
+    if (userp == nullptr) {
+        return realsize;
+    }
     std::string* header = static_cast<std::string*>(userp);
     *header += std::string(buffer, realsize);
     return realsize;
@@ -105,6 +108,8 @@ bool StreamProgressThread::CheckFileSize()
         return false;
     }
 
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, nullptr);
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, nullptr);
     const std::string key = "Content-Length:";
     size_t pos = headerData.find(key);
     if (pos == std::string::npos) {
@@ -132,6 +137,8 @@ bool StreamProgressThread::CheckFileSize()
 bool StreamProgressThread::DownloadFile()
 {
     CURLcode res;
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERFUNCTION, nullptr);
+    curl_easy_setopt(downloadHandle_, CURLOPT_HEADERDATA, nullptr);
     curl_easy_setopt(downloadHandle_, CURLOPT_NOBODY, 0L); // 重置回去
     curl_easy_setopt(downloadHandle_, CURLOPT_HEADER, 0L); // 重置回去
     curl_easy_setopt(downloadHandle_, CURLOPT_WRITEDATA, this);
