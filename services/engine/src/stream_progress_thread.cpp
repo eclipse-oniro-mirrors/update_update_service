@@ -86,7 +86,7 @@ size_t StreamProgressThread::HeaderCallback(char* buffer, size_t size, size_t nm
         ENGINE_LOGE("buffer is nullptr or size is 0 or nmenb is 0 or userp is nullptr");
         return 0;
     }
-    constexpr int64_t maxSize = 16 *1024; // 限制http 头部信息最大长度16KB
+    constexpr int64_t maxSize = 16 *1024; // 限制http头部信息最大长度16KB
     size_t realsize = size * nmemb;
     if (realsize > maxSize) {
         ENGINE_LOGE("header size is too large");
